@@ -13,4 +13,5 @@ MuchEasier is a simple arabic **Stock Management System** for **Desktop** built 
 
 1. clone the repo. run `git clone https://github.com/almodheshplus/MuchEasier.git`
 2. open MuchEasier directory. run `cd MuchEasier`
-3. run `npm run start`
+3. run `npm i`
+4. run `npm run start`
