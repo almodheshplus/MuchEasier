@@ -1,0 +1,59 @@
+body {
+    direction: rtl;
+    font-family: "Noto Kufi Arabic", sans-serif;
+}
+
+header {
+    padding-bottom: 5px;
+    border-bottom: 1px solid #33333377;
+}
+
+#mainbody {
+    height: calc(100vh - 50px);
+    overflow-y: auto;
+}
+
+.loading {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #333333ba;
+    backdrop-filter: blur(3px);
+    z-index: 99999;
+}
+
+.table td {
+    cursor: pointer;
+}
+
+.add-product-chooser {
+    padding: 10px 0;
+    border-bottom: 1px solid #333;
+}
+.add-product-chooser .choices {
+    margin-bottom: 5px;
+}
+
+#fatalError {
+    z-index: 99999999999;
+}
+
+.add-product-chooser {
+    position: relative;
+}
+
+.delete-product-choice {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    display: block;
+    top: 50%;
+    left: -15px;
+    font-size: 20px;
+    transform: translateY(-50%);
+}

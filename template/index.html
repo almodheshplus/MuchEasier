@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MuchEasier - برنامج محاسبى بسيط</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="./assets/css/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="./assets/css/bootstrap.rtl.min.css">
+
+    <!-- Choices -->
+    <link rel="stylesheet" href="./assets/css/choices.min.css">
+
+    <!-- Toastify -->
+    <link rel="stylesheet" href="./assets/css/toastify.min.css">
+
+    <!-- Main style -->
+    <link rel="stylesheet" href="./assets/css/fonts.css">
+    <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body>
+
+    <header class="d-flex justify-content-between align-items-center mt-1 px-1">
+        <ul class="nav nav-pills tab-links">
+            <li class="nav-item">
+            <a class="nav-link active" onclick="fetchInvoices();" href="#" data-name="Invoices"><i class="bi bi-receipt"></i> الفواتير</a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link" onclick="fetchProducts();" href="#" data-name="Products"><i class="bi bi-boxes"></i> الأصناف</a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link" href="#" onclick="fetchClients();" data-name="Clients"><i class="bi bi-people"></i> العملاء</a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link" href="#" onclick="fetchVendors();" data-name="Vendors"><i class="bi bi-person-up"></i> الموردين</a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link" href="#" onclick="fetchStocks();" data-name="Stocks"><i class="bi bi-archive"></i> المخازن</a>
+            </li>
+        </ul>
+        <div class="dropdown">
+            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-plus-circle"></i> إضافة جديد
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#addInvoice" onclick="loadClientsIntoSelect();"><i class="bi bi-receipt-cutoff"></i> فاتورة</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#addProduct" onclick="loadStocksIntoSelect();"><i class="bi bi-box2"></i> صنف</a></li>
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#addClient"><i class="bi bi-person"></i> عميل</a></li>
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#addVendor"><i class="bi bi-person-up"></i> مُورد</a></li>
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#addStock"><i class="bi bi-box"></i> مخزن</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div id="mainbody" class="p-1"></div>
+    </main>
+
+    <!-- Loading -->
+    <div class="loading">
+        <div class="spinner-grow text-primary" style="width:5rem;height: 5rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Fatal Error -->
+    <div class="modal fade" id="fatalError" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="fatalError" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+            <div class="modal-body text-center">
+                حدث خطأ فادح، مُعرف الخطأ: <code id="fatalErrorId"></code>
+            </div>
+            <button type="button" class="btn btn-secondary" style="border-radius: 0 0 0.3rem 0.3rem;" data-bs-dismiss="modal">حسناً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Invoice -->
+    <div class="modal fade" id="addInvoice" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addInvoiceLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h1 class="modal-title fs-5" id="addInvoiceLabel"><i class="bi bi-plus-circle"></i> إنشاء فاتورة جديدة</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="closeAddInvoiceModal"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="selectClient">اختر العميل:</label>
+                    <select class="form-select" id="selectClient" aria-label="اختر العميل"></select>
+
+                    <h5>الأصناف:</h5>
+
+                    <div class="mt-2" id="chooseProductsContainer"></div>
+                    <div class="d-grid mt-2"><button type="button" class="btn btn-info" onclick="addProductChooser();"><i class="bi bi-box"></i> أضف صنف للفاتورة</button></div>
+                </div>
+                <div class="modal-footer">
+                    <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button> -->
+                    <button type="button" class="btn btn-primary" onclick="createInvoice(this);"><i class="bi bi-receipt"></i> إنشاء الفاتورة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Preview -->
+    <div class="modal fade" id="invoicePreview" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="invoicePreviewLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h1 class="modal-title fs-5" id="invoicePreviewLabel"><i class="bi bi-receipt"></i> معاينة سريعة للفاتورة</h1>&nbsp;&nbsp;
+                <button type="button" class="btn btn-primary" onclick="printInvoice();"><i class="bi bi-printer"></i> طباعة </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#invoiceDelete"><i class="bi bi-trash"></i> حذف</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" onclick="printInvoice();"><i class="bi bi-printer"></i> طباعة </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Delete -->
+    <div class="modal fade" id="invoiceDelete" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="invoiceDeleteLabel" aria-hidden="true">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <strong class="mb-2 d-block">هل أنت متأكد من حذف الفاتورة؟</strong>
+                    <p>أكتب <code>Delete The Invoice</code> لتستطيع حذف الفاتورة</p>
+                    <strong class="mb-2 d-block text-warning">ملاحظة: لا يمكن استرجاع الفاتورة فى حالة حذفها</strong>
+                    <input type="text" style="direction: ltr;" class="form-control" id="deleteConfirmationInput" placeholder="Enter: Delete The Invoice">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteInovice(invoice_id, true);"><i class="bi bi-trash"></i> حذف </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product -->
+    <div class="modal fade" id="addProduct" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addProductLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h1 class="modal-title fs-5" id="addProductLabel"><i class="bi bi-plus-circle"></i> إضافة صنف جديد</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="closeAddProductModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="productName" placeholder="إسم الصنف">
+                        <label for="productName">إسم الصنف</label>
+                    </div>
+                    <div class="form-floating mt-2">
+                        <input type="text" class="form-control" id="productDescription" placeholder="وصف الصنف">
+                        <label for="productDescription">وصف الصنف</label>
+                    </div>
+                    <div class="form-floating mt-2">
+                        <input type="number" min="1" class="form-control" id="productQuantity" placeholder="الكمية الموجودة فى المخزن">
+                        <label for="productQuantity">الكمية الموجودة فى المخزن</label>
+                    </div>
+                    <div class="form-floating my-2">
+                        <input type="number" min="1" class="form-control" id="productPrice" placeholder="سعر الوحدة">
+                        <label for="productPrice">سعر الوحدة</label>
+                    </div>
+                    <hr>
+                    <label for="selectStock">المخزن:</label>
+                    <select class="form-select" id="selectStock" aria-label="اختر المخزن"></select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="createProduct(this);"><i class="bi bi-box2"></i> إضافة الصنف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Client -->
+    <div class="modal fade" id="addClient" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addClientLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h1 class="modal-title fs-5" id="addClientLabel"><i class="bi bi-plus-circle"></i> إضافة عميل جديد</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="closeAddClientModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="clientName" placeholder="إسم العميل">
+                        <label for="clientName">إسم العميل ( لا يشترط أن يكون الإسم بالكامل )</label>
+                    </div>
+                    <div class="form-floating mt-2">
+                        <input type="text" class="form-control" style="direction: ltr;" id="clientPhone" placeholder="رقم الهاتف">
+                        <label for="clientPhone">رقم الهاتف</label>
+                    </div>
+                    <div class="form-floating mt-2">
+                        <input type="text" class="form-control" id="clientAddress" placeholder="عنوان العميل">
+                        <label for="clientAddress">عنوان العميل</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="addClient(this);"><i class="bi bi-person-plus"></i> إضافة العميل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Vendor -->
+    <div class="modal fade" id="addVendor" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addVendorLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h1 class="modal-title fs-5" id="addVendorLabel"><i class="bi bi-plus-circle"></i> إضافة مُورد جديد</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="closeAddVendorModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="vendorName" placeholder="إسم العميل">
+                        <label for="vendorName">إسم المُورد ( لا يشترط أن يكون الإسم بالكامل )</label>
+                    </div>
+                    <div class="form-floating mt-2">
+                        <input type="text" class="form-control" style="direction: ltr;" id="vendorPhone" placeholder="رقم الهاتف">
+                        <label for="vendorPhone">رقم الهاتف</label>
+                    </div>
+                    <div class="form-floating mt-2">
+                        <input type="text" class="form-control" id="vendorCompany" placeholder="الشركة">
+                        <label for="vendorCompany">الشركة</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="addVendor(this);"><i class="bi bi-person-plus"></i> إضافة المُورد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Stock -->
+    <div class="modal fade" id="addStock" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addStockLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h1 class="modal-title fs-5" id="addStockLabel"><i class="bi bi-plus-circle"></i> إضافة مخزن جديد</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="closeAddStockModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="stockName" placeholder="إسم المخزن">
+                        <label for="stockName">إسم المخزن</label>
+                    </div>
+                    <div class="form-floating mt-2">
+                        <input type="text" class="form-control" id="stockDescription" placeholder="الشركة">
+                        <label for="stockDescription">الوصف</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="addStock(this);"><i class="bi bi-box-arrow-in-down"></i> إضافة المخزن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- #### /Modals -->
+
+
+    <script src="./assets/js/bootstrap.bundle.min.js" defer></script>
+    <script src="./assets/js/choices.min.js" defer></script>
+    <script src="./assets/js/toastify.js" defer></script>
+    <script src="./assets/js/index.js" defer></script>
+</body>
+</html>

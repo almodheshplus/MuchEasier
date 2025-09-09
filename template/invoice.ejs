@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الفاتورة</title>
+    <link href="/css/fonts.css" rel="stylesheet">
+    <link rel="shortcut icon" href="/img/logo.png" type="image/x-icon">
+    <style>
+        body {
+            font-family: 'Noto Kufi Arabic', sans-serif; /* Modern Arabic font */
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        .invoice-container {
+            max-width: 850px;
+            margin: 10px auto;
+            padding: 5px;
+            background: #ffffff;
+            border-radius: 12px; /* Softer rounded corners */
+            /*box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);*/ /* More pronounced shadow */
+            direction: rtl;
+            overflow: hidden; /* Clear floats */
+        }
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start; /* Align to top */
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0; /* Lighter border */
+        }
+        .invoice-header .logo {
+            max-width: 100px; /* Slightly larger logo area */
+            height: auto;
+        }
+        .invoice-header .company-info {
+            text-align: right; /* Ensure text alignment for RTL */
+        }
+        .invoice-header .company-info h1 {
+            margin: 0 0 8px 0;
+            font-size: 2em; /* Larger, more prominent title */
+            color: #2c3e50; /* Darker, more professional color */
+            font-weight: 700;
+        }
+        .invoice-header .company-info p {
+            margin: 3px 0;
+            font-size: 0.80em;
+            color: #5a5a5a;
+        }
+        .invoice-details {
+            display: grid; /* Use CSS Grid for better control */
+            grid-template-columns: 1fr 1fr; /* Two columns */
+            gap: 30px; /* Space between columns */
+            margin-bottom: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .invoice-details .info-block {
+            text-align: right;
+        }
+        .invoice-details .info-block h3 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1.15em;
+            border-bottom: 2px solid #3498db; /* Accent color for titles */
+            display: inline-block; /* Make border only under text */
+            padding-bottom: 5px;
+        }
+        .invoice-details .info-block p {
+            margin: 5px 0;
+            font-size: 0.7em;
+            color: #555;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: separate; /* Allows for rounded corners on cells */
+            border-spacing: 0; /* No space between cells */
+            margin-bottom: 20px;
+            background-color: #fdfdfd;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px; /* Rounded corners for the table */
+            overflow: hidden; /* Ensures rounded corners are visible */
+        }
+        .invoice-table th, .invoice-table td {
+            padding: 10px;
+            text-align: right;
+            border-bottom: 1px solid #bdbdbd;
+            border-left: 1px solid #bdbdbd; /* Add left border for separation */
+            font-size: .85em;
+        }
+        .invoice-table th:last-child, .invoice-table td:last-child {
+            border-left: none; /* No left border on the last column */
+        }
+        .invoice-table thead th {
+            color: #333;
+            font-weight: 600;
+            font-size: .7em;
+            text-transform: uppercase;
+        }
+        .invoice-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9; /* Zebra striping */
+        }
+        .invoice-table .total-row td {
+            border-top: 2px solid #3498db; /* Stronger accent border */
+            font-weight: 700;
+            font-size: 1em;
+            color: #2c3e50;
+            background-color: #eaf6ff; /* Light blue background for totals */
+        }
+        .invoice-table .total-row td:first-child {
+            text-align: left; /* Align total labels to the left */
+        }
+
+        .invoice-summary {
+            display: flex;
+            justify-content: flex-start; /* Align summary to the right in RTL */
+            margin-top: 20px;
+        }
+        .invoice-summary-block {
+            width: 300px; /* Fixed width for summary block */
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background-color: #fdfdfd;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .invoice-summary-block div {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #bdbdbd;
+            font-size: .8em;
+        }
+        .invoice-summary-block div:last-child {
+            border-bottom: none;
+        }
+        .invoice-summary-block .label {
+            color: #555;
+            font-weight: 600;
+        }
+        .invoice-summary-block .value {
+            color: #2c3e50;
+            font-weight: 700;
+        }
+        .invoice-summary-block .grand-total .value {
+            font-size: 1.2em;
+            color: #e74c3c; /* Red for grand total */
+        }
+
+        .invoice-notes {
+            margin-top: 20px;
+            padding-top: 0;
+            border-top: 1px solid #e0e0e0;
+        }
+        .invoice-notes h3 {
+            color: #2c3e50;
+            font-size: 1.14em;
+            border-bottom: 2px solid #3498db;
+            display: inline-block;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .invoice-notes p {
+            margin: 5px 0;
+            font-size: 0.8em;
+            color: #555;
+        }
+        .invoice-footer {
+            text-align: center;
+            padding-top: 25px;
+            margin-top: 25px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.7em;
+            color: #777;
+        }
+        .invoice-footer p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+<% let totalPrice = 0 %>
+<div class="invoice-container">
+    <header class="invoice-header">
+        <div class="company-info">
+            <h2><%= settings.name %></h2>
+            <% if (settings.address) { %><p><strong>العنوان:</strong> <%= settings.address %></p><% } %>
+            <% if (settings.phone) { %><p><strong>هاتف:</strong> <%= settings.phone %></p><% } %>
+        </div>
+        <div class="logo">
+            <img src="/img/invoice_logo.jpg" class="logo">
+        </div>
+    </header>
+
+    <section class="invoice-details">
+        <div class="info-block">
+            <p><strong>رقم الفاتورة:</strong> <%= invoice.invoice.time %></p>
+            <p><strong>تاريخ الفاتورة:</strong> <%= timestampToDate(invoice.invoice.time) %></p>
+            <p><strong>نوع الفاتورة:</strong> آجل</p>
+        </div>
+        <div class="info-block">
+            <p><strong>اسم العميل:</strong> <%= invoice.invoice.client_name %></p>
+            <p><strong>رقم الهاتف:</strong> <%= invoice.invoice.phone ?? 'لا يوجد' %></p>
+            <p><strong>عنوان العميل:</strong> <%= invoice.invoice.address ?? 'لا يوجد' %></p>
+        </div>
+    </section>
+
+    <section class="invoice-items">
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>الصنف</th>
+                    <th>الوصف</th>
+                    <th>الكمية</th>
+                    <th>سعر الوحدة</th>
+                    <th>الإجمالي</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% invoice.products.forEach((product, i) => { %>
+                <% totalPrice += product.amount * product.price %>
+                <tr>
+                    <td><%= i+1 %></td>
+                    <td><%= product.product_name %></td>
+                    <td><%= product.description ?? 'لا يوجد' %></td>
+                    <td><%= product.amount %></td>
+                    <td><%= product.price %></td>
+                    <td><%= product.amount * product.price %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="invoice-summary">
+        <div class="invoice-summary-block">
+            <!-- <div>
+                <span class="label">المجموع الفرعي:</span>
+                <span class="value">445.00 جنيه</span>
+            </div> -->
+            <div>
+                <span class="label">عدد الأصناف:</span>
+                <span class="value"><%= invoice.products.length %> صنف</span>
+            </div>
+            <div class="grand-total">
+                <span class="label">إجمالى السعر:</span>
+                <span class="value"><%= totalPrice %> جنيه</span>
+            </div>
+        </div>
+    </section>
+
+    <% if (settings.notes) { %>
+    <section class="invoice-notes">
+        <h3>ملاحظات</h3>
+        <%- settings.notes %>
+    </section>
+    <% } %>
+
+    <footer class="invoice-footer">
+        <p>تطوير Almodhesh Plus</p>
+    </footer>
+</div>
+</body>
+</html>
